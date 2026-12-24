@@ -2,6 +2,8 @@
   "rpm": {
     "Packages/spinip-0.3.0-1.aarch64.rpm": "https://github.com/x-cmd/rpm/releases/download/x-cmd-0.9.9/spinip-0.3.0-1.aarch64.rpm",
     "Packages/spinip-0.3.0-1.x86_64.rpm": "https://github.com/x-cmd/rpm/releases/download/x-cmd-0.9.9/spinip-0.3.0-1.x86_64.rpm",
+    "Packages/spinip-0.4.1-1.aarch64.rpm": "https://github.com/x-cmd/rpm/releases/download/x-cmd-0.9.9/spinip-0.4.1-1.aarch64.rpm",
+    "Packages/spinip-0.4.1-1.x86_64.rpm": "https://github.com/x-cmd/rpm/releases/download/x-cmd-0.9.9/spinip-0.4.1-1.x86_64.rpm",
     "Packages/token-actuary-0.1.2-1.aarch64.rpm": "https://github.com/x-cmd/rpm/releases/download/x-cmd-0.9.9/token-actuary-0.1.2-1.aarch64.rpm",
     "Packages/token-actuary-0.1.2-1.x86_64.rpm": "https://github.com/x-cmd/rpm/releases/download/x-cmd-0.9.9/token-actuary-0.1.2-1.x86_64.rpm",
     "Packages/x-cmd_0.9.9_all.rpm": "https://github.com/x-cmd/rpm/releases/download/x-cmd-0.9.9/x-cmd_0.9.9_all.rpm",
