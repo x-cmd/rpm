@@ -35,11 +35,15 @@ def protocol_path(fmt, pkg, asset, orig_name):
     if fmt == "rpm":
         return f"Packages/{orig_name}"
     if fmt == "apk":
-        return f"{asset['arch']}/{pkg}-{asset['version']}.apk"
+        # apk 的版本是 pkgver-pkgrel（我们造的都是 -r0）⇒ 路径里带 -r0
+        return f"{asset['arch']}/{pkg}-{asset['version']}-r0.apk"
     if fmt == "pacman":
         return orig_name
     if fmt == "conda":
-        return f"{asset['arch']}/{orig_name}"
+        # 资产名带 subdir 前缀，频道里的文件名不带 ⇒ 去掉前缀
+        sub = asset["arch"]
+        name = orig_name[len(sub) + 1:] if orig_name.startswith(sub + "-") else orig_name
+        return f"{sub}/{name}"
     raise SystemExit(f"不认识的格式：{fmt}")
 
 
