@@ -90,11 +90,10 @@ jobs:
           mkdir -p dist/rpm/Packages
           # 索引里的 location href = "Packages/<原名>"（客户端按它拼 URL）
           # 但文件内容是**签好的那一份** ⇒ 协议路径不变，字节是签过的
+          # 索引里写**签好后的名字**（路径最后一段 = release 里的资产名 ⇒ 一一对应）
           for f in dist/stage/*.x-cmd-signed.rpm; do
             [ -e "$f" ] || continue
-            base=$(basename "$f")
-            orig="${base%.x-cmd-signed.rpm}.rpm"
-            cp "$f" "dist/rpm/Packages/$orig"
+            cp "$f" "dist/rpm/Packages/$(basename "$f")"
           done
           ls dist/rpm/Packages
           ./tools/make-index.sh dist/rpm
