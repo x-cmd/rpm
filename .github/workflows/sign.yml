@@ -60,6 +60,9 @@ jobs:
           # 本仓历史产物（还在老 release 里）—— 未签名
           gh release download "x-cmd-0.9.9" --repo "$GITHUB_REPOSITORY" \
             --pattern '*.rpm' --dir dist/own || true
+          # **只留未签好的**：下载的通配会把上一轮签好的也抓回来
+          # （名字里带 .x-cmd-signed）⇒ 再签一遍就成了 .x-cmd-signed.x-cmd-signed
+          find dist/factory dist/own -name '*.x-cmd-signed.rpm' -delete
           ls dist/factory dist/own
 
       - name: 签包（客户端验的是包本身，不只是索引）
@@ -102,6 +105,19 @@ jobs:
           rel_id=$(printf '%s' "$rel" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
           for f in dist/factory/*.x-cmd-signed.rpm; do
             name=$(basename "$f")
+            # 同名的先删（GitHub 不许覆盖同名资产）
+            old_id=$(curl -fsSL -H "Authorization: Bearer $token" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/x-cmd-pkgbuild/spinip/releases/tags/${TAG:-spinip-0.5.0}" \
+              | python3 -c '
+          import json, sys
+          for a in json.load(sys.stdin)["assets"]:
+              if a["name"] == sys.argv[1]:
+                  print(a["id"]); break
+          ' "$name")
+            [ -n "$old_id" ] && curl -fsSL -X DELETE -H "Authorization: Bearer $token" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/x-cmd-pkgbuild/spinip/releases/assets/$old_id" || true
             echo "== 上传 $name"
             curl -sSL -w '\nHTTP %{http_code}\n' -X POST \
               -H "Authorization: Bearer $token" \
@@ -183,19 +199,23 @@ jobs:
               out = subprocess.run(cmd, capture_output=True, text=True, check=True, env=env).stdout
               return json.loads(out)["assets"]
           signed = {}
+          def take(fn, url):
+              # 只认**一份**签好的：名字里 .x-cmd-signed 只能出现一次
+              if not fn.endswith(".x-cmd-signed.rpm"):
+                  return
+              orig = fn[: -len(".x-cmd-signed.rpm")] + ".rpm"
+              if ".x-cmd-signed" in orig:
+                  return
+              # 协议路径用**原名**（客户端按索引里的 location 来取）
+              signed[orig] = url
           for a in assets("x-cmd-pkgbuild/spinip", tag, app_token):
-              fn = a["name"]
-              if fn.endswith(".x-cmd-signed.rpm"):
-                  # 协议路径用**原名**（客户端按索引里的 location 来取）
-                  orig = fn[: -len(".x-cmd-signed.rpm")] + ".rpm"
-                  signed[orig] = a["url"]
+              take(a["name"], a["url"])
           for a in assets("x-cmd/rpm", "x-cmd-0.9.9"):
-              fn = a["name"]
-              if fn.endswith(".x-cmd-signed.rpm"):
-                  orig = fn[: -len(".x-cmd-signed.rpm")] + ".rpm"
-                  signed[orig] = a["url"]
+              take(a["name"], a["url"])
           p = pathlib.Path("packages.json")
           d = json.loads(p.read_text()) if p.exists() else {"rpm": {}}
+          # 清掉历史垃圾键（曾经把签好的名字当协议路径写进去过）
+          d["rpm"] = {k: v for k, v in d["rpm"].items() if ".x-cmd-signed" not in k}
           for orig, url in signed.items():
               d["rpm"][f"Packages/{orig}"] = url
           d["rpm"] = dict(sorted(d["rpm"].items()))
