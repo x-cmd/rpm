@@ -157,7 +157,10 @@ def main():
                     res = upload(build_repo, tag, signed, token_for(build_repo))
                     out_url = res["browser_download_url"]
 
-                path_key = protocol_path(args.format, pkg, asset, fn)
+                # 协议路径要用版本（apk 的路径里带版本）⇒ 版本在 release 上
+                a2 = dict(asset)
+                a2["version"] = rel.get("version")
+                path_key = protocol_path(args.format, pkg, a2, fn)
                 mapping[path_key] = out_url
                 if args.sign != "none" and args.format == "pacman":
                     # 客户端按 <包名>.sig 找签名 ⇒ 那一项也得能取到
