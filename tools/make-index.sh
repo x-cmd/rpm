@@ -7,6 +7,7 @@ set -e
 cd "$(dirname "$0")/.."
 
 ROOT="${1:-.}"
+ROOT="$(cd "$ROOT" && pwd)"
 if command -v createrepo_c >/dev/null 2>&1; then
     createrepo_c --database "$ROOT" "$ROOT"
 elif command -v createrepo >/dev/null 2>&1; then
