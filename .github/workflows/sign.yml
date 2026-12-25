@@ -47,8 +47,11 @@ jobs:
         run: |
           set -e
           mkdir -p dist/rpm/Packages
-          gh release download "${{ inputs.tag || 'spinip-0.5.0' }}" --repo 'x-cmd-pkgbuild/spinip' \
-            --pattern '*.rpm' --dir dist/rpm/Packages
+          gh release download "${{ inputs.tag }}" --repo "x-cmd-pkgbuild/spinip" \
+            --pattern '*.rpm' --dir dist/rpm/Packages || true
+          # 历史产物仍在本仓的 release 里（迁移完就能去掉这一条）
+          gh release download "x-cmd-0.9.9" --repo "$GITHUB_REPOSITORY" \
+            --pattern '*.rpm' --dir dist/rpm/Packages || true
           ls dist/rpm/Packages
 
       - name: 生成索引
