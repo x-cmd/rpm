@@ -6,10 +6,11 @@
 set -e
 cd "$(dirname "$0")/.."
 
+ROOT="${1:-.}"
 if command -v createrepo_c >/dev/null 2>&1; then
-    createrepo_c --database . .
+    createrepo_c --database "$ROOT" "$ROOT"
 elif command -v createrepo >/dev/null 2>&1; then
-    createrepo .
+    createrepo "$ROOT"
 else
     echo "需要 createrepo-c（apt-get install createrepo-c）" >&2
     exit 1
