@@ -58,6 +58,9 @@ jobs:
         run: |
           ./tools/make-index.sh dist/rpm
           # 索引回仓根（包本体不进本仓 ⇒ 生成完清掉）
+          # 目标目录已存在 ⇒ 必须先删：否则 cp -r 把新索引塞进 repodata/repodata/
+          # 里，客户端拿到的还是旧索引（曾因此 spinip 0.5.0 发了，dnf 装的还是 0.4.1）。
+          rm -rf repodata
           cp -r dist/rpm/repodata ./repodata
           rm -rf dist/rpm/Packages
 
