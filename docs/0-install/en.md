@@ -27,11 +27,16 @@ artifact serves every RPM-supported architecture.
 ### Fedora / RHEL / CentOS / Rocky / Alma (dnf)
 
 ```sh
-# 1. Enable this repository (downloads x-cmd.repo into /etc/yum.repos.d/)
+# 1. Install the public key (the repository metadata is signed)
+sudo install -d -m 0755 /etc/pki/rpm-gpg
+sudo curl -fsSL https://www.x-cmd.com/rpm/keys/x-cmd-official-signkey.asc \
+  -o /etc/pki/rpm-gpg/x-cmd-signkey.asc
+
+# 2. Enable this repository (downloads x-cmd.repo into /etc/yum.repos.d/)
 sudo dnf install -y dnf-plugins-core
 sudo dnf config-manager --add-repo https://www.x-cmd.com/rpm/x-cmd.repo
 
-# 2. Install x-cmd
+# 3. Install
 sudo dnf install -y x-cmd
 ```
 

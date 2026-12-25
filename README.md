@@ -52,11 +52,16 @@ sudo dnf install -y spinip=0.3.0
 ### Fedora / RHEL / CentOS / Rocky / Alma (dnf)
 
 ```sh
-# 1. Enable this repository
+# 1. Install the public key (the repository metadata is signed)
+sudo install -d -m 0755 /etc/pki/rpm-gpg
+sudo curl -fsSL https://www.x-cmd.com/rpm/keys/x-cmd-official-signkey.asc \
+  -o /etc/pki/rpm-gpg/x-cmd-signkey.asc
+
+# 2. Enable this repository (gpgcheck=1 ⇒ dnf verifies the metadata)
 sudo dnf install -y dnf-plugins-core
 sudo dnf config-manager --add-repo https://www.x-cmd.com/rpm/x-cmd.repo
 
-# 2. Install x-cmd
+# 3. Install
 sudo dnf install -y x-cmd
 ```
 
