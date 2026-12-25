@@ -188,12 +188,12 @@ jobs:
               if fn.endswith(".x-cmd-signed.rpm"):
                   # 协议路径用**原名**（客户端按索引里的 location 来取）
                   orig = fn[: -len(".x-cmd-signed.rpm")] + ".rpm"
-                  signed[orig] = a["browser_download_url"]
+                  signed[orig] = a["url"]
           for a in assets("x-cmd/rpm", "x-cmd-0.9.9"):
               fn = a["name"]
               if fn.endswith(".x-cmd-signed.rpm"):
                   orig = fn[: -len(".x-cmd-signed.rpm")] + ".rpm"
-                  signed[orig] = a["browser_download_url"]
+                  signed[orig] = a["url"]
           p = pathlib.Path("packages.json")
           d = json.loads(p.read_text()) if p.exists() else {"rpm": {}}
           for orig, url in signed.items():
